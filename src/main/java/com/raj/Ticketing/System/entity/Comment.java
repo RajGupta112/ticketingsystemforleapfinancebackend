@@ -31,4 +31,8 @@ public class Comment {
     @JoinColumn(name = "ticket_id")
     private Ticket ticket;
 
+    @PrePersist
+    public void onCreate() {
+        this.createdAt = LocalDateTime.now();
+    }
 }

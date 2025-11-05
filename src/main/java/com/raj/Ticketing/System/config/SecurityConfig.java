@@ -27,8 +27,10 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**").permitAll()
-                        .requestMatchers("/admin/**").hasAuthority("ADMIN")
-                        .requestMatchers("/tickets/**", "/user/**").hasAnyAuthority("USER", "AGENT", "ADMIN")
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/agent/**").hasRole("AGENT")
+                        .requestMatchers("/user/**").hasRole("USER")
+                        .requestMatchers("/api/tickets/**").hasAnyRole("USER","ADMIN", "AGENT")
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session

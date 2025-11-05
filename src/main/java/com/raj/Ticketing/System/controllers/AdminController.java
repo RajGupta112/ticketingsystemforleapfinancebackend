@@ -1,5 +1,7 @@
 package com.raj.Ticketing.System.controllers;
 
+import com.raj.Ticketing.System.dto.TicketResponse;
+import com.raj.Ticketing.System.dto.UserResponse;
 import com.raj.Ticketing.System.entity.Ticket;
 import com.raj.Ticketing.System.entity.User;
 import com.raj.Ticketing.System.enums.Status;
@@ -10,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/admin")
@@ -20,18 +23,50 @@ public class AdminController {
     private final TicketService ticketService;
 
     @GetMapping("/users")
-    public ResponseEntity<List<User>> getAllUsers() {
-        return ResponseEntity.ok(userService.getAllUsers());
+    public ResponseEntity<List<UserResponse>> getAllUsers() {
+        List<UserResponse> users = userService.getAllUsers().stream()
+                .map(user -> new UserResponse(
+                        user.getId(),
+                        user.getUserName(),
+                        user.getEmail(),
+                        user.getRole()
+                ))
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(users);
     }
 
     @GetMapping("/tickets")
-    public ResponseEntity<List<Ticket>> getAllTickets() {
-        return ResponseEntity.ok(ticketService.getAllTickets());
+    public ResponseEntity<List<TicketResponse>> getAllTickets() {
+        List<TicketResponse> tickets = ticketService.getAllTickets().stream()
+                .map(ticket -> new TicketResponse(
+                        ticket.getId(),
+                        ticket.getSubject(),
+                        ticket.getDescription(),
+                        ticket.getStatus(),
+                        ticket.getPriority(),
+                        ticket.getCreatedAt(),
+                        ticket.getUpdatedAt(),
+                        ticket.getCreatedBy() != null ? ticket.getCreatedBy().getUserName() : null,
+                        ticket.getAssignedTo() != null ? ticket.getAssignedTo().getUserName() : null
+                ))
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(tickets);
     }
 
     @GetMapping("/ticket/{id}")
     public ResponseEntity<?> getTicketById(@PathVariable Long id) {
         return ticketService.GetTicketById(id)
+                .map(ticket -> new TicketResponse(
+                        ticket.getId(),
+                        ticket.getSubject(),
+                        ticket.getDescription(),
+                        ticket.getStatus(),
+                        ticket.getPriority(),
+                        ticket.getCreatedAt(),
+                        ticket.getUpdatedAt(),
+                        ticket.getCreatedBy() != null ? ticket.getCreatedBy().getUserName() : null,
+                        ticket.getAssignedTo() != null ? ticket.getAssignedTo().getUserName() : null
+                ))
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -41,13 +76,33 @@ public class AdminController {
         User agent = userService.getUserById(agentId)
                 .orElseThrow(() -> new RuntimeException("Agent not found"));
         Ticket updatedTicket = ticketService.assignToAgent(ticketId, agent);
-        return ResponseEntity.ok(updatedTicket);
+        return ResponseEntity.ok(new TicketResponse(
+                updatedTicket.getId(),
+                updatedTicket.getSubject(),
+                updatedTicket.getDescription(),
+                updatedTicket.getStatus(),
+                updatedTicket.getPriority(),
+                updatedTicket.getCreatedAt(),
+                updatedTicket.getUpdatedAt(),
+                updatedTicket.getCreatedBy() != null ? updatedTicket.getCreatedBy().getUserName() : null,
+                updatedTicket.getAssignedTo() != null ? updatedTicket.getAssignedTo().getUserName() : null
+        ));
     }
 
     @PutMapping("/ticket/{ticketId}/status/{status}")
     public ResponseEntity<?> updateTicketStatus(@PathVariable Long ticketId, @PathVariable Status status) {
         Ticket updatedTicket = ticketService.updateStatus(ticketId, status);
-        return ResponseEntity.ok(updatedTicket);
+        return ResponseEntity.ok(new TicketResponse(
+                updatedTicket.getId(),
+                updatedTicket.getSubject(),
+                updatedTicket.getDescription(),
+                updatedTicket.getStatus(),
+                updatedTicket.getPriority(),
+                updatedTicket.getCreatedAt(),
+                updatedTicket.getUpdatedAt(),
+                updatedTicket.getCreatedBy() != null ? updatedTicket.getCreatedBy().getUserName() : null,
+                updatedTicket.getAssignedTo() != null ? updatedTicket.getAssignedTo().getUserName() : null
+        ));
     }
 
     @DeleteMapping("/user/{id}")

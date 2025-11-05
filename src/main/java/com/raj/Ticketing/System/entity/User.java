@@ -1,6 +1,7 @@
 package com.raj.Ticketing.System.entity;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.raj.Ticketing.System.enums.Role;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

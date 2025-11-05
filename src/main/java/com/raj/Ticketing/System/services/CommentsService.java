@@ -7,7 +7,7 @@ import com.raj.Ticketing.System.entity.User;
 import java.util.List;
 
 public interface CommentsService {
-    Comment addComment(String message, User user, Ticket ticket);
-    List<Comment>   getCommentsByTicket(Ticket ticket);
+    Comment addComment(Long ticketId, User user, String comment);
+    List<Comment>   getCommentsByTicket(Long ticketId);
 
 }
